@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe</title>
+
+<style>
+body{
+  font-family: Arial;
+  text-align:center;
+  background:#111;
+  color:white;
+}
+
+h1{margin-top:20px;}
+
+.board{
+  display:grid;
+  grid-template-columns: repeat(3,100px);
+  gap:5px;
+  justify-content:center;
+  margin-top:20px;
+}
+
+.cell{
+  width:100px;
+  height:100px;
+  font-size:40px;
+  background:#222;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+}
+
+button{
+  margin-top:20px;
+  padding:10px 20px;
+  font-size:18px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Tic Tac Toe</h1>
+<div id="status">Player X turn</div>
+
+<div class="board" id="board"></div>
+
+<button onclick="reset()">Restart</button>
+
+<script>
+let current="X";
+let cells=[];
+let gameActive=true;
+
+const board=document.getElementById("board");
+const status=document.getElementById("status");
+
+for(let i=0;i<9;i++){
+  const cell=document.createElement("div");
+  cell.classList.add("cell");
+  cell.dataset.index=i;
+  cell.onclick=clickCell;
+  board.appendChild(cell);
+  cells.push(cell);
+}
+
+function clickCell(){
+  if(!gameActive || this.textContent!="") return;
+
+  this.textContent=current;
+
+  if(checkWin()){
+    status.textContent=current+" wins!";
+    gameActive=false;
+    return;
+  }
+
+  if(cells.every(c=>c.textContent!="")){
+    status.textContent="Draw!";
+    gameActive=false;
+    return;
+  }
+
+  current=current==="X"?"O":"X";
+  status.textContent="Player "+current+" turn";
+}
+
+function checkWin(){
+  const wins=[
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+
+  return wins.some(w=>{
+    return cells[w[0]].textContent &&
+           cells[w[0]].textContent===cells[w[1]].textContent &&
+           cells[w[1]].textContent===cells[w[2]].textContent;
+  });
+}
+
+function reset(){
+  cells.forEach(c=>c.textContent="");
+  current="X";
+  gameActive=true;
+  status.textContent="Player X turn";
+}
+</script>
+
+</body>
+</html>
